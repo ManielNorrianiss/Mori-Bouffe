@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moriquendis — Festin de la Toile</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #f2e8d0;
+    --parchment-dark: #e0d0b0;
+    --ink: #1a1209;
+    --ink-light: #3d2b10;
+    --gold: #c9943a;
+    --gold-light: #e8c06a;
+    --gold-dark: #8a6520;
+    --crimson: #6e1a1a;
+    --shadow: rgba(10,5,0,0.5);
+    --web: #c0c0c0;
+    --night: #0e0c14;
+    --mori: #7060b0;
+    --mori-dark: #4030a0;
+    --mori-light: #b090e8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--night);
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(40,20,60,0.9) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(20,10,30,0.9) 0%, transparent 50%);
+    min-height: 100vh;
+    font-family: 'Crimson Pro', Georgia, serif;
+    color: var(--ink);
+  }
+
+  /* Web overlay */
+  .web-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .web-overlay svg { width: 100%; height: 100%; opacity: 0.05; }
+
+  /* Spider particles */
+  .spiders { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .sp { position: absolute; font-size: 0.9rem; animation: descend linear infinite; opacity: 0; color: #c0c0c0; }
+  @keyframes descend {
+    0%   { transform: translateY(-30px); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(100vh); opacity: 0; }
+  }
+
+  /* Header */
+  header { position: relative; z-index: 1; text-align: center; padding: 44px 20px 24px; }
+  .araignee { width: 82px; height: 82px; margin: 0 auto 12px; animation: breathe 4s ease-in-out infinite; }
+  @keyframes breathe {
+    0%,100% { filter: drop-shadow(0 0 6px rgba(180,160,240,0.4)); transform: scale(1); }
+    50%      { filter: drop-shadow(0 0 18px rgba(200,180,255,0.7)); transform: scale(1.04); }
+  }
+  .mori-badge {
+    display: inline-block; font-family: 'Cinzel', serif; font-size: 0.72rem;
+    letter-spacing: 0.22em; color: #a0a0c0; border: 1px solid rgba(180,180,200,0.25);
+    padding: 5px 16px; margin-bottom: 10px; background: rgba(40,30,60,0.4);
+    text-transform: uppercase;
+  }
+  h1 { font-family: 'Cinzel Decorative', serif; font-size: clamp(1.5rem, 4vw, 2.5rem); color: #e0d8f8; text-shadow: 0 0 20px rgba(180,160,240,0.5), 0 2px 4px var(--shadow); line-height: 1.2; }
+  .subtitle { font-family: 'Cinzel', serif; font-size: 0.76rem; letter-spacing: 0.22em; color: #8080c0; text-transform: uppercase; margin-top: 6px; }
+  .divider { width: 300px; max-width: 80%; height: 1px; background: linear-gradient(to right, transparent, rgba(180,160,240,0.5), transparent); margin: 14px auto; }
+  .hilsen { font-style: italic; color: #8080c0; font-size: 0.88rem; letter-spacing: 0.1em; }
+
+  /* Scroll */
+  .scroll-container { position: relative; z-index: 1; max-width: 760px; margin: 0 auto 60px; padding: 0 20px; }
+  .scroll {
+    background: linear-gradient(180deg, var(--parchment-dark) 0%, var(--parchment) 5%, var(--parchment) 95%, var(--parchment-dark) 100%);
+    border: 1px solid rgba(160,140,200,0.3);
+    box-shadow: 0 0 40px rgba(100,80,160,0.15), 0 20px 60px rgba(0,0,0,0.7), inset 0 0 30px rgba(0,0,0,0.04);
+    padding: 50px 50px 60px; position: relative;
+  }
+  .scroll::before, .scroll::after {
+    content: ''; display: block; height: 18px;
+    background: linear-gradient(to right, var(--parchment-dark), #b0a0d0, #807090, #b0a0d0, var(--parchment-dark));
+    border-radius: 2px; margin: 0 -50px; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .scroll::before { margin-bottom: 40px; }
+  .scroll::after  { margin-top: 40px; }
+  @media (max-width: 600px) {
+    .scroll { padding: 36px 22px 46px; }
+    .scroll::before, .scroll::after { margin: 0 -22px; }
+  }
+
+  .form-title { font-family: 'Cinzel Decorative', serif; font-size: clamp(1.2rem, 3vw, 1.6rem); color: var(--crimson); text-align: center; margin-bottom: 4px; line-height: 1.3; }
+  .form-intro { font-style: italic; font-size: 1rem; color: var(--ink-light); text-align: center; margin-bottom: 24px; line-height: 1.6; }
+  .required-note { font-style: italic; font-size: 0.85rem; color: var(--ink-light); opacity: 0.7; margin-bottom: 16px; }
+  .mori-quote { border-left: 3px solid rgba(120,100,180,0.4); padding: 10px 16px; margin: 14px 0 20px; background: rgba(120,100,180,0.05); font-style: italic; color: var(--ink-light); font-size: 0.9rem; }
+
+  .section-title {
+    font-family: 'Cinzel', serif; font-size: 0.74rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--mori-dark);
+    margin: 28px 0 10px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::before { content: '🕷'; font-size: 0.85rem; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--mori-dark), transparent); }
+
+  label { display: block; font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.08em; color: var(--ink-light); margin-bottom: 6px; margin-top: 16px; }
+  label .req { color: var(--crimson); margin-left: 3px; }
+
+  input[type="text"], textarea, select {
+    width: 100%; background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(100,80,160,0.4); border-bottom: 2px solid var(--mori-dark);
+    padding: 10px 14px; font-family: 'Crimson Pro', serif; font-size: 1rem; color: var(--ink);
+    outline: none; transition: all 0.3s; border-radius: 2px;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    background: rgba(255,255,255,0.75); border-color: var(--mori);
+    box-shadow: 0 2px 12px rgba(100,80,180,0.2);
+  }
+  textarea { resize: vertical; min-height: 82px; line-height: 1.6; }
+  select { cursor: pointer; }
+
+  /* ── RECHERCHE JOUEUR ── */
+  .lookup-zone { position: relative; margin-bottom: 4px; }
+  .lookup-spinner {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; border: 2px solid rgba(100,80,160,0.3);
+    border-top-color: var(--mori); border-radius: 50%;
+    animation: spin 0.7s linear infinite; display: none;
+  }
+  .lookup-spinner.active { display: block; }
+  @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
+
+  .autocomplete-list {
+    position: absolute; top: 100%; left: 0; right: 0; z-index: 100;
+    background: var(--parchment); border: 1px solid rgba(100,80,160,0.4);
+    border-top: none; max-height: 220px; overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+    display: none;
+  }
+  .autocomplete-list.open { display: block; }
+  .autocomplete-item {
+    padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(100,80,160,0.1);
+    transition: background 0.15s;
+  }
+  .autocomplete-item:hover, .autocomplete-item.selected { background: rgba(100,80,160,0.1); }
+  .autocomplete-item .ai-nom { font-family: 'Cinzel', serif; font-size: 0.78rem; color: var(--mori-dark); }
+  .autocomplete-item .ai-perso { font-size: 0.9rem; color: var(--ink); }
+  .autocomplete-item .ai-lunes { font-size: 0.8rem; color: var(--ink-light); float: right; font-style: italic; }
+  .autocomplete-item .ai-famille { font-size: 0.78rem; color: var(--gold-dark); }
+  .autocomplete-no-result { padding: 10px 14px; font-style: italic; color: var(--ink-light); font-size: 0.9rem; }
+
+  /* Fiche joueur confirmée */
+  .fiche-joueur {
+    background: rgba(112,96,176,0.08); border: 1px solid rgba(100,80,160,0.3);
+    border-left: 3px solid var(--mori); padding: 14px 18px; margin-top: 10px;
+    display: none; animation: fadeIn 0.4s ease;
+  }
+  .fiche-joueur.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .fiche-joueur .fj-title { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--mori-dark); text-transform: uppercase; margin-bottom: 8px; }
+  .fiche-joueur .fj-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
+  @media (max-width: 480px) { .fiche-joueur .fj-grid { grid-template-columns: 1fr; } }
+  .fj-item { font-size: 0.88rem; color: var(--ink); }
+  .fj-item span { font-family: 'Cinzel', serif; font-size: 0.7rem; color: var(--ink-light); display: block; }
+  .fj-lunes-badge {
+    display: inline-block; background: var(--mori); color: white;
+    font-family: 'Cinzel', serif; font-size: 0.75rem; padding: 3px 10px;
+    letter-spacing: 0.1em; margin-top: 2px;
+  }
+  .fj-change { font-family: 'Cinzel', serif; font-size: 0.65rem; color: var(--mori); cursor: pointer; text-decoration: underline; margin-top: 8px; display: inline-block; opacity: 0.7; }
+  .fj-change:hover { opacity: 1; }
+
+  /* Nouveau joueur toggle */
+  .nouveau-joueur-toggle {
+    font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.1em;
+    color: var(--mori); cursor: pointer; text-align: center;
+    margin-top: 10px; opacity: 0.7; text-decoration: underline;
+  }
+  .nouveau-joueur-toggle:hover { opacity: 1; }
+  .nouveau-joueur-fields { display: none; margin-top: 10px; }
+  .nouveau-joueur-fields.visible { display: block; }
+
+  /* Stars */
+  .stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; margin-top: 8px; }
+  .stars input { display: none; }
+  .stars label { font-size: 1.8rem; color: var(--parchment-dark); cursor: pointer; transition: all 0.15s; margin: 0; padding: 0 2px; letter-spacing: 0; font-family: inherit; }
+  .stars label::before { content: '✦'; }
+  .stars input:checked ~ label, .stars label:hover, .stars label:hover ~ label { color: var(--gold); text-shadow: 0 0 8px rgba(200,160,50,0.6); }
+
+  /* Choices */
+  .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .choice-item { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+  .choice-item input { display: none; }
+  .choice-marker { width: 18px; height: 18px; border: 1px solid var(--mori-dark); background: rgba(255,255,255,0.4); flex-shrink: 0; margin-top: 2px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; }
+  .choice-item input[type="radio"] + .choice-marker { border-radius: 50%; }
+  .choice-item input:checked + .choice-marker { background: var(--mori); border-color: var(--mori-dark); color: white; box-shadow: 0 0 8px rgba(100,80,180,0.4); }
+  .choice-item input:checked + .choice-marker::after { content: '✦'; }
+  .choice-item input[type="checkbox"]:checked + .choice-marker::after { content: '✔'; }
+  .choice-label { font-family: 'Crimson Pro', serif; font-size: 1rem; color: var(--ink); line-height: 1.4; }
+
+  /* Scale */
+  .scale-row { display: flex; gap: 6px; margin-top: 8px; }
+  .scale-btn { flex: 1; padding: 8px 4px; background: rgba(255,255,255,0.4); border: 1px solid rgba(100,80,160,0.35); font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--ink-light); cursor: pointer; transition: all 0.2s; text-align: center; }
+  .scale-btn:hover, .scale-btn.selected { background: var(--mori); color: white; border-color: var(--mori-dark); box-shadow: 0 0 8px rgba(100,80,180,0.3); }
+  .scale-labels { display: flex; justify-content: space-between; font-style: italic; font-size: 0.78rem; color: var(--ink-light); margin-top: 4px; opacity: 0.7; }
+
+  /* Repas grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+  .repas-card { border: 1px solid rgba(100,80,160,0.35); padding: 10px 14px; background: rgba(255,255,255,0.35); cursor: pointer; transition: all 0.2s; display: flex; align-items: flex-start; gap: 8px; }
+  .repas-card:hover { background: rgba(255,255,255,0.55); border-color: var(--mori); }
+  .repas-card.checked { background: rgba(112,96,176,0.12); border-color: var(--mori); }
+  .repas-marker { width: 16px; height: 16px; border: 1px solid var(--mori-dark); flex-shrink: 0; margin-top: 3px; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; background: rgba(255,255,255,0.4); transition: all 0.2s; }
+  .repas-card.checked .repas-marker { background: var(--mori); color: white; border-color: var(--mori-dark); }
+  .repas-card.checked .repas-marker::after { content: '✔'; }
+  .repas-inner { font-size: 0.9rem; color: var(--ink); line-height: 1.3; }
+  .repas-inner strong { font-family: 'Cinzel', serif; font-size: 0.73rem; letter-spacing: 0.04em; display: block; color: var(--ink-light); margin-bottom: 2px; }
+
+  /* Submit */
+  .submit-wrap { text-align: center; margin-top: 38px; }
+  .submit-btn {
+    font-family: 'Cinzel', serif; font-size: 0.86rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: white; background: linear-gradient(135deg, var(--mori-light), var(--mori), var(--mori-dark));
+    border: none; padding: 16px 48px; cursor: pointer;
+    clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+    transition: filter 0.3s, transform 0.2s; box-shadow: 0 4px 20px rgba(100,80,180,0.4);
+  }
+  .submit-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Success */
+  .success-msg { display: none; text-align: center; padding: 30px; animation: fadeIn 0.6s ease; }
+  .success-msg .sigil-sm { font-size: 3rem; margin-bottom: 16px; }
+  .success-msg h2 { font-family: 'Cinzel Decorative', serif; color: var(--crimson); font-size: 1.4rem; margin-bottom: 10px; }
+  .success-msg p { font-style: italic; color: var(--ink-light); font-size: 1.05rem; line-height: 1.7; }
+
+  /* Setup banner */
+  .setup-banner {
+    background: rgba(200,100,50,0.15); border: 1px solid rgba(200,100,50,0.4);
+    border-left: 3px solid #c86432; padding: 14px 18px; margin-bottom: 20px;
+    font-size: 0.88rem; color: var(--ink-light); line-height: 1.6;
+  }
+  .setup-banner strong { font-family: 'Cinzel', serif; font-size: 0.78rem; color: #8b3010; display: block; margin-bottom: 6px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .setup-banner code { background: rgba(0,0,0,0.08); padding: 1px 5px; font-size: 0.85em; border-radius: 2px; }
+  .setup-banner.hidden { display: none; }
+
+  /* Admin */
+  .admin-toggle { text-align: center; margin-top: 18px; }
+  .admin-btn { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mori); background: transparent; border: 1px solid rgba(100,80,160,0.3); padding: 8px 20px; cursor: pointer; transition: all 0.3s; opacity: 0.6; }
+  .admin-btn:hover { opacity: 1; border-color: var(--mori); }
+  .results-container { display: none; }
+  .results-container.visible { display: block; }
+  .result-card { background: rgba(255,255,240,0.6); border: 1px solid rgba(100,80,160,0.25); border-left: 3px solid var(--mori); padding: 14px 18px; margin-bottom: 10px; font-size: 0.93rem; line-height: 1.65; }
+  .result-card .rc-name { font-family: 'Cinzel', serif; font-size: 0.75rem; color: var(--mori-dark); margin-bottom: 5px; letter-spacing: 0.1em; }
+  .result-card .rc-meta { font-size: 0.7rem; color: var(--ink-light); opacity: 0.55; float: right; }
+  .allergie-flag { display: inline-block; background: #8b2e0e; color: white; font-family: 'Cinzel',serif; font-size: 0.65rem; padding: 2px 7px; letter-spacing: 0.06em; margin-left: 6px; }
+  .results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .export-btn { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.12em; color: var(--mori); background: transparent; border: 1px solid rgba(100,80,160,0.3); padding: 6px 14px; cursor: pointer; }
+  .export-btn:hover { background: rgba(100,80,160,0.1); }
+  .stats-panel { background: rgba(255,255,240,0.4); border: 1px solid rgba(100,80,160,0.2); padding: 14px 18px; margin-bottom: 14px; font-size: 0.88rem; }
+  .stats-panel h3 { font-family: 'Cinzel', serif; font-size: 0.78rem; color: var(--mori-dark); letter-spacing: 0.1em; margin-bottom: 10px; }
+  .stat-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(100,80,160,0.1); }
+</style>
+</head>
+<body>
+
+<div class="web-overlay">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+    <line x1="600" y1="0" x2="600" y2="800" stroke="white" stroke-width="0.5"/>
+    <line x1="0" y1="400" x2="1200" y2="400" stroke="white" stroke-width="0.5"/>
+    <line x1="0" y1="0" x2="1200" y2="800" stroke="white" stroke-width="0.5"/>
+    <line x1="1200" y1="0" x2="0" y2="800" stroke="white" stroke-width="0.5"/>
+    <ellipse cx="600" cy="400" rx="120" ry="120" fill="none" stroke="white" stroke-width="0.5"/>
+    <ellipse cx="600" cy="400" rx="260" ry="260" fill="none" stroke="white" stroke-width="0.5"/>
+    <ellipse cx="600" cy="400" rx="400" ry="400" fill="none" stroke="white" stroke-width="0.5"/>
+    <ellipse cx="600" cy="400" rx="550" ry="550" fill="none" stroke="white" stroke-width="0.5"/>
+  </svg>
+</div>
+<div class="spiders" id="spiders"></div>
+
+<header>
+  <div class="araignee">
+    <svg viewBox="0 0 82 82" fill="none" xmlns="http://www.w3.org/2000/svg" width="82" height="82">
+      <ellipse cx="41" cy="35" rx="13" ry="11" fill="rgba(160,140,220,0.25)" stroke="#a090d0" stroke-width="1.2"/>
+      <ellipse cx="41" cy="53" rx="9" ry="8" fill="rgba(160,140,220,0.35)" stroke="#b0a0e0" stroke-width="1.2"/>
+      <line x1="41" y1="46" x2="41" y2="43" stroke="#a090d0" stroke-width="1"/>
+      <line x1="35" y1="33" x2="16" y2="20" stroke="#7070b0" stroke-width="1"/>
+      <line x1="16" y1="20" x2="7" y2="26" stroke="#7070b0" stroke-width="1"/>
+      <line x1="33" y1="37" x2="12" y2="35" stroke="#7070b0" stroke-width="1"/>
+      <line x1="12" y1="35" x2="5" y2="43" stroke="#7070b0" stroke-width="1"/>
+      <line x1="34" y1="41" x2="14" y2="49" stroke="#7070b0" stroke-width="1"/>
+      <line x1="14" y1="49" x2="7" y2="59" stroke="#7070b0" stroke-width="1"/>
+      <line x1="47" y1="33" x2="66" y2="20" stroke="#7070b0" stroke-width="1"/>
+      <line x1="66" y1="20" x2="75" y2="26" stroke="#7070b0" stroke-width="1"/>
+      <line x1="49" y1="37" x2="70" y2="35" stroke="#7070b0" stroke-width="1"/>
+      <line x1="70" y1="35" x2="77" y2="43" stroke="#7070b0" stroke-width="1"/>
+      <line x1="48" y1="41" x2="68" y2="49" stroke="#7070b0" stroke-width="1"/>
+      <line x1="68" y1="49" x2="75" y2="59" stroke="#7070b0" stroke-width="1"/>
+      <circle cx="37" cy="33" r="1.8" fill="#d0c0ff" opacity="0.9"/>
+      <circle cx="45" cy="33" r="1.8" fill="#d0c0ff" opacity="0.9"/>
+      <circle cx="39" cy="29" r="1.1" fill="#d0c0ff" opacity="0.6"/>
+      <circle cx="43" cy="29" r="1.1" fill="#d0c0ff" opacity="0.6"/>
+      <line x1="41" y1="24" x2="41" y2="0" stroke="#a090d0" stroke-width="0.7" opacity="0.4" stroke-dasharray="2,2"/>
+    </svg>
+  </div>
+  <div class="mori-badge">⬡ Moriquendis — Famille des Cavernes ⬡</div>
+  <h1>Festin de la Toile</h1>
+  <div class="subtitle">Questionnaire · Service Alimentaire</div>
+  <div class="divider"></div>
+  <p class="hilsen">Hilsen, frère·sœur de la toile</p>
+</header>
+
+<div class="scroll-container">
+  <div class="scroll">
+    <div class="form-title">Grimoire du Cuisinier</div>
+    <p class="form-intro">
+      La cuisine fait partie des 8 arts Moriquendis.<br>
+      Aide le Maître Cuisinier à nourrir dignement notre peuple.
+    </p>
+    <div class="mori-quote">
+      « Un Moriquendi ne tend pas la main — mais il tend l'assiette. »<br>
+      <em>Principe de la Table Communautaire</em>
+    </div>
+
+    <!-- Banner setup (visible si SCRIPT_URL pas configuré) -->
+    <div class="setup-banner" id="setup-banner">
+      <strong>⚙ Configuration requise</strong>
+      Remplace la valeur de <code>SCRIPT_URL</code> tout en haut du fichier HTML
+      par l'URL de déploiement de ton Google Apps Script.<br>
+      Consulte le fichier <code>SCRIPT_APPS_GOOGLE.gs</code> pour les instructions complètes.
+    </div>
+
+    <div id="form-wrap">
+      <p class="required-note">✦ Champs obligatoires</p>
+
+      <!-- ══ IDENTIFICATION ══ -->
+      <div class="section-title">Identification dans la Toile</div>
+
+      <label>Cherche ton nom de joueur·euse <span class="req">✦</span></label>
+      <div class="lookup-zone">
+        <input type="text" id="search-input" placeholder="Commence à taper ton nom…" autocomplete="off">
+        <div class="lookup-spinner" id="spinner"></div>
+        <div class="autocomplete-list" id="autocomplete-list"></div>
+      </div>
+
+      <!-- Fiche du joueur trouvé -->
+      <div class="fiche-joueur" id="fiche-joueur">
+        <div class="fj-title">✦ Profil confirmé</div>
+        <div class="fj-grid">
+          <div class="fj-item"><span>Joueur·euse</span><span id="fj-nom">—</span></div>
+          <div class="fj-item"><span>Personnage</span><span id="fj-perso">—</span></div>
+          <div class="fj-item"><span>Famille</span><span id="fj-famille">—</span></div>
+          <div class="fj-item"><span>Lunes</span><div class="fj-lunes-badge" id="fj-lunes">—</div></div>
+          <div class="fj-item"><span>Classe</span><span id="fj-classe">—</span></div>
+          <div class="fj-item"><span>Divinité</span><span id="fj-divinite">—</span></div>
+        </div>
+        <span class="fj-change" onclick="reinitIdentite()">↩ Ce n'est pas moi</span>
+      </div>
+
+      <!-- Nouveau joueur ou non trouvé -->
+      <div class="nouveau-joueur-toggle" id="nouveau-toggle" onclick="toggleNouveauJoueur()">
+        Je ne trouve pas mon nom → entrer manuellement
+      </div>
+      <div class="nouveau-joueur-fields" id="nouveau-fields">
+        <label>Nom de joueur·euse <span class="req">✦</span></label>
+        <input type="text" id="nom-manuel" placeholder="Ton vrai nom…">
+        <label>Nom de personnage</label>
+        <input type="text" id="perso-manuel" placeholder="Ton alter ego dans la toile…">
+        <label>Ta famille Moriquendi</label>
+        <select id="famille-manuel">
+          <option value="">— Choisir —</option>
+          <option>Waral (Assassins — Høsten Valak)</option>
+          <option>Norrianiss (Prophètes — Ozzoloh Ventreen)</option>
+          <option>Bois-de-l'Est (Nomades de surface)</option>
+          <option>Drehjur (Érudits)</option>
+          <option>Iznogood (Mages anti-magie — Daznogood)</option>
+          <option>Tolvir (Drows réfugiés)</option>
+          <option>Vorn (Drow d'Araushnée)</option>
+          <option>Sans famille / Nouveau·elle</option>
+        </select>
+        <label>Nombre de lunes approximatif</label>
+        <input type="text" id="lunes-manuel" placeholder="Ex: 12">
+      </div>
+
+      <!-- Champs cachés — remplis par la recherche ou manuellement -->
+      <input type="hidden" id="val-nom">
+      <input type="hidden" id="val-perso">
+      <input type="hidden" id="val-famille">
+      <input type="hidden" id="val-lunes">
+      <input type="hidden" id="val-classe">
+      <input type="hidden" id="val-divinite">
+      <input type="hidden" id="val-source"> <!-- "sheet" ou "manuel" -->
+
+      <!-- ══ RESTRICTIONS ══ -->
+      <div class="section-title">Restrictions & Allergies</div>
+      <p style="font-family:'Crimson Pro',serif;font-size:0.88rem;color:var(--ink-light);margin-top:-4px;margin-bottom:10px;font-style:italic;">⚠ Essentiel pour ta sécurité — réponds avec soin.</p>
+      <label>Restrictions alimentaires (coche tout ce qui s'applique)</label>
+      <div class="choices">
+        <label class="choice-item"><input type="checkbox" name="restrict" value="végétarien"><span class="choice-marker"></span><span class="choice-label">Végétarien·ne</span></label>
+        <label class="choice-item"><input type="checkbox" name="restrict" value="végétalien"><span class="choice-marker"></span><span class="choice-label">Végétalien·ne / Vegan</span></label>
+        <label class="choice-item"><input type="checkbox" name="restrict" value="sans-gluten"><span class="choice-marker"></span><span class="choice-label">Sans gluten</span></label>
+        <label class="choice-item"><input type="checkbox" name="restrict" value="sans-lactose"><span class="choice-marker"></span><span class="choice-label">Sans lactose</span></label>
+        <label class="choice-item"><input type="checkbox" name="restrict" value="halal"><span class="choice-marker"></span><span class="choice-label">Halal</span></label>
+        <label class="choice-item"><input type="checkbox" name="restrict" value="allergie"><span class="choice-marker"></span><span class="choice-label">Allergie (précise ci-dessous)</span></label>
+        <label class="choice-item"><input type="checkbox" name="restrict" value="aucune"><span class="choice-marker"></span><span class="choice-label">Aucune restriction</span></label>
+      </div>
+      <label>Allergies ou restrictions spécifiques (sois précis·e, indique si épi-pen requis) :</label>
+      <textarea id="allergies" placeholder="Noix, arachides, fruits de mer, gluten, lactose, sulfites…" style="min-height:65px;"></textarea>
+
+      <!-- ══ SATISFACTION ══ -->
+      <div class="section-title">Satisfaction Globale</div>
+      <label>Note globale du service alimentaire <span class="req">✦</span></label>
+      <div class="stars">
+        <input type="radio" name="note" id="s5" value="5"><label for="s5"></label>
+        <input type="radio" name="note" id="s4" value="4"><label for="s4"></label>
+        <input type="radio" name="note" id="s3" value="3"><label for="s3"></label>
+        <input type="radio" name="note" id="s2" value="2"><label for="s2"></label>
+        <input type="radio" name="note" id="s1" value="1"><label for="s1"></label>
+      </div>
+
+      <!-- ══ QUALITÉ ══ -->
+      <div class="section-title">Qualité des Repas</div>
+      <label>Qualité gustative (le goût)</label>
+      <div class="scale-row"><button class="scale-btn" onclick="sel(this,'gout')">1</button><button class="scale-btn" onclick="sel(this,'gout')">2</button><button class="scale-btn" onclick="sel(this,'gout')">3</button><button class="scale-btn" onclick="sel(this,'gout')">4</button><button class="scale-btn" onclick="sel(this,'gout')">5</button></div>
+      <div class="scale-labels"><span>Immangeable</span><span>Divin !</span></div>
+      <input type="hidden" id="gout" value="">
+
+      <label>Variété des repas</label>
+      <div class="scale-row"><button class="scale-btn" onclick="sel(this,'variete')">1</button><button class="scale-btn" onclick="sel(this,'variete')">2</button><button class="scale-btn" onclick="sel(this,'variete')">3</button><button class="scale-btn" onclick="sel(this,'variete')">4</button><button class="scale-btn" onclick="sel(this,'variete')">5</button></div>
+      <div class="scale-labels"><span>Très répétitif</span><span>Excellente variété</span></div>
+      <input type="hidden" id="variete" value="">
+
+      <label>Présentation et ambiance de table</label>
+      <div class="scale-row"><button class="scale-btn" onclick="sel(this,'presentation')">1</button><button class="scale-btn" onclick="sel(this,'presentation')">2</button><button class="scale-btn" onclick="sel(this,'presentation')">3</button><button class="scale-btn" onclick="sel(this,'presentation')">4</button><button class="scale-btn" onclick="sel(this,'presentation')">5</button></div>
+      <div class="scale-labels"><span>Négligée</span><span>Digne des 8 arts</span></div>
+      <input type="hidden" id="presentation" value="">
+
+      <label>Quel repas t'a le plus régalé·e ?</label>
+      <textarea id="meilleur" placeholder="Nomme-le ou décris ce souvenir savoureux…" style="min-height:65px;"></textarea>
+      <label>Quel repas as-tu le moins apprécié, et pourquoi ?</label>
+      <textarea id="moins" placeholder="Trop cuit, trop salé, pas adapté à tes restrictions…" style="min-height:65px;"></textarea>
+
+      <!-- ══ QUANTITÉ & SERVICE ══ -->
+      <div class="section-title">Quantité & Service</div>
+      <label>Les portions étaient-elles suffisantes ? <span class="req">✦</span></label>
+      <div class="choices">
+        <label class="choice-item"><input type="radio" name="quantite" value="trop"><span class="choice-marker"></span><span class="choice-label">Trop — je n'arrivais pas à tout finir</span></label>
+        <label class="choice-item"><input type="radio" name="quantite" value="parfait"><span class="choice-marker"></span><span class="choice-label">Parfait — rassasié·e sans excès</span></label>
+        <label class="choice-item"><input type="radio" name="quantite" value="juste"><span class="choice-marker"></span><span class="choice-label">Juste assez — ça suffisait</span></label>
+        <label class="choice-item"><input type="radio" name="quantite" value="insuffisant"><span class="choice-marker"></span><span class="choice-label">Insuffisant — j'avais encore faim</span></label>
+      </div>
+
+      <label>Rapidité et fluidité du service</label>
+      <div class="scale-row"><button class="scale-btn" onclick="sel(this,'rapidite')">1</button><button class="scale-btn" onclick="sel(this,'rapidite')">2</button><button class="scale-btn" onclick="sel(this,'rapidite')">3</button><button class="scale-btn" onclick="sel(this,'rapidite')">4</button><button class="scale-btn" onclick="sel(this,'rapidite')">5</button></div>
+      <div class="scale-labels"><span>Très lent / désorganisé</span><span>Impeccable</span></div>
+      <input type="hidden" id="rapidite" value="">
+
+      <label>Accueil de l'équipe cuisine</label>
+      <div class="scale-row"><button class="scale-btn" onclick="sel(this,'accueil')">1</button><button class="scale-btn" onclick="sel(this,'accueil')">2</button><button class="scale-btn" onclick="sel(this,'accueil')">3</button><button class="scale-btn" onclick="sel(this,'accueil')">4</button><button class="scale-btn" onclick="sel(this,'accueil')">5</button></div>
+      <div class="scale-labels"><span>Froid</span><span>Chaleureux !</span></div>
+      <input type="hidden" id="accueil" value="">
+
+      <label>Tes restrictions ont-elles été respectées ?</label>
+      <div class="choices">
+        <label class="choice-item"><input type="radio" name="rresp" value="na"><span class="choice-marker"></span><span class="choice-label">Non applicable</span></label>
+        <label class="choice-item"><input type="radio" name="rresp" value="oui"><span class="choice-marker"></span><span class="choice-label">Oui, très bien respectées</span></label>
+        <label class="choice-item"><input type="radio" name="rresp" value="partiel"><span class="choice-marker"></span><span class="choice-label">Partiellement</span></label>
+        <label class="choice-item"><input type="radio" name="rresp" value="non"><span class="choice-marker"></span><span class="choice-label">Non — j'ai eu des problèmes</span></label>
+      </div>
+
+      <!-- ══ IDÉES DE REPAS ══ -->
+      <div class="section-title">Idées de Repas pour la Toile</div>
+      <p style="font-family:'Crimson Pro',serif;font-size:0.88rem;color:var(--ink-light);margin-top:-4px;margin-bottom:10px;">Quels types de plats aimerais-tu voir ? (coche tout ce qui t'intéresse)</p>
+      <div class="grid-2">
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="ragout"><div class="repas-marker"></div><div class="repas-inner"><strong>Ragoûts & Mijotés</strong>Style médiéval, longue cuisson</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="grillades"><div class="repas-marker"></div><div class="repas-inner"><strong>Grillades & Feu de Camp</strong>Viandes rôties, brochettes</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="soupe"><div class="repas-marker"></div><div class="repas-inner"><strong>Soupes & Potages</strong>Chauds, pour les nuits froides</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="pain-fromage"><div class="repas-marker"></div><div class="repas-inner"><strong>Pains & Fromages</strong>Artisanaux, style charcuterie</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="pates-riz"><div class="repas-marker"></div><div class="repas-inner"><strong>Pâtes & Riz</strong>Nourrissants, en grande quantité</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="legumes"><div class="repas-marker"></div><div class="repas-inner"><strong>Légumes Rôtis</strong>Plats végétariens généreux</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="finger-food"><div class="repas-marker"></div><div class="repas-inner"><strong>Bouchées à emporter</strong>Manger en marchant pendant le jeu</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="desserts"><div class="repas-marker"></div><div class="repas-inner"><strong>Desserts & Douceurs</strong>Tartes, gâteaux, biscuits</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="collations"><div class="repas-marker"></div><div class="repas-inner"><strong>Collations en Jeu</strong>Fruits, noix, pain entre les repas</div></label>
+        <label class="repas-card" onclick="toggleRepas(this)"><input type="checkbox" name="types" value="thematique"><div class="repas-marker"></div><div class="repas-inner"><strong>Plats Thématiques</strong>Recettes inspirées de l'Underdark</div></label>
+      </div>
+
+      <label>As-tu une recette à proposer ?</label>
+      <textarea id="recette" placeholder="Partage ta recette, une idée de plat, ou un truc que tout le monde adore…"></textarea>
+      <label>Quel serait le repas de rêve pour un festin Moriquendi ?</label>
+      <textarea id="reve" placeholder="Décris le repas parfait — thème, ambiance, plats…" style="min-height:65px;"></textarea>
+      <label>Qu'est-ce que tu changerais en priorité ?</label>
+      <textarea id="changement" placeholder="Organisation, menu, présentation, timing… sois direct·e !"></textarea>
+
+      <!-- ══ IMMERSION ══ -->
+      <div class="section-title">La Cuisine comme Art Moriquendi</div>
+      <label>La cuisine contribue-t-elle à ton immersion ?</label>
+      <div class="choices">
+        <label class="choice-item"><input type="radio" name="immersion" value="beaucoup"><span class="choice-marker"></span><span class="choice-label">Beaucoup — c'est un pilier de l'expérience</span></label>
+        <label class="choice-item"><input type="radio" name="immersion" value="oui"><span class="choice-marker"></span><span class="choice-label">Oui, ça renforce l'ambiance communautaire</span></label>
+        <label class="choice-item"><input type="radio" name="immersion" value="neutre"><span class="choice-marker"></span><span class="choice-label">C'est fonctionnel, ça me nourrit et c'est bien</span></label>
+        <label class="choice-item"><input type="radio" name="immersion" value="peu"><span class="choice-marker"></span><span class="choice-label">Peu — j'y prête peu d'attention</span></label>
+      </div>
+
+      <!-- ══ MESSAGE ══ -->
+      <div class="section-title">Message pour le Cuisinier</div>
+      <label>Un mot pour l'équipe cuisine :</label>
+      <textarea id="message" placeholder="La cuisine fait partie des 8 arts. Ton opinion compte."></textarea>
+
+      <div class="submit-wrap">
+        <button class="submit-btn" id="submit-btn" onclick="soumettre()">✦ Sceller ce Grimoire ✦</button>
+      </div>
+    </div>
+
+    <div class="success-msg" id="success">
+      <div class="sigil-sm">🕷</div>
+      <h2>Grimoire du Cuisinier mis à jour !</h2>
+      <p id="success-msg-text">Tes préférences ont été tissées dans la toile.<br>Que le prochain festin soit digne des 8 arts Moriquendis.<br><em>Hilsen.</em></p>
+    </div>
+  </div>
+
+  <div class="admin-toggle">
+    <button class="admin-btn" onclick="toggleResultats()">⚙ Voir les réponses soumises</button>
+  </div>
+  <div class="results-container" id="resultats">
+    <div class="scroll" style="margin-top:14px;padding:28px 38px;">
+      <div class="form-title" style="font-size:1.05rem;margin-bottom:12px;">Réponses — Festin de la Toile</div>
+      <div class="results-header">
+        <span style="font-style:italic;font-size:0.85rem;color:var(--ink-light);" id="reponses-count"></span>
+        <button class="export-btn" onclick="exporterCSV()">⤓ Exporter CSV</button>
+      </div>
+      <div id="stats-zone"></div>
+      <div id="resultats-liste"><p style="font-style:italic;text-align:center;opacity:0.5;">Aucune réponse pour l'instant.</p></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+//  ⚙ CONFIGURATION — remplace cette URL par ton déploiement
+// ══════════════════════════════════════════════════════════
+var SCRIPT_URL = "COLLER_URL_ICI";
+// ══════════════════════════════════════════════════════════
+
+// ── Particles ──
+(function(){
+  var c=document.getElementById('spiders');
+  var chars=['🕷','🕸','✦','·','✧'];
+  for(var i=0;i<10;i++){
+    var e=document.createElement('div');e.className='sp';
+    e.textContent=chars[Math.floor(Math.random()*chars.length)];
+    e.style.left=Math.random()*100+'%';
+    e.style.animationDuration=(12+Math.random()*22)+'s';
+    e.style.animationDelay=(Math.random()*22)+'s';
+    e.style.fontSize=(0.6+Math.random()*0.7)+'rem';
+    c.appendChild(e);
+  }
+})();
+
+// ── Setup banner ──
+if(SCRIPT_URL === "COLLER_URL_ICI"){
+  document.getElementById('setup-banner').classList.remove('hidden');
+} else {
+  document.getElementById('setup-banner').classList.add('hidden');
+  chargerJoueurs(); // Charge les joueurs dès le départ pour autocomplétion rapide
+}
+
+// ── Cache des joueurs (chargés une fois) ──
+var joueurCache = [];
+
+function chargerJoueurs(){
+  if(SCRIPT_URL === "COLLER_URL_ICI") return;
+  fetch(SCRIPT_URL + "?action=all")
+    .then(r => r.json())
+    .then(data => {
+      if(data.joueurs) joueurCache = data.joueurs;
+    })
+    .catch(err => console.warn("Impossible de charger la liste des joueurs:", err));
+}
+
+// ── Autocomplétion ──
+var selectedJoueur = null;
+var acList = document.getElementById('autocomplete-list');
+var searchInput = document.getElementById('search-input');
+var spinner = document.getElementById('spinner');
+var debounceTimer;
+
+searchInput.addEventListener('input', function(){
+  var q = this.value.trim();
+  clearTimeout(debounceTimer);
+  acList.classList.remove('open');
+  
+  if(q.length < 2) return;
+  
+  debounceTimer = setTimeout(function(){
+    rechercherJoueurs(q);
+  }, 280);
+});
+
+searchInput.addEventListener('keydown', function(e){
+  var items = acList.querySelectorAll('.autocomplete-item');
+  var sel = acList.querySelector('.autocomplete-item.selected');
+  if(e.key === 'ArrowDown'){
+    e.preventDefault();
+    if(!sel) items[0] && items[0].classList.add('selected');
+    else { sel.classList.remove('selected'); var next=sel.nextElementSibling; if(next&&next.classList.contains('autocomplete-item')) next.classList.add('selected'); }
+  } else if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    if(sel){ sel.classList.remove('selected'); var prev=sel.previousElementSibling; if(prev&&prev.classList.contains('autocomplete-item')) prev.classList.add('selected'); }
+  } else if(e.key === 'Enter'){
+    e.preventDefault();
+    if(sel) sel.click();
+  } else if(e.key === 'Escape'){
+    acList.classList.remove('open');
+  }
+});
+
+document.addEventListener('click', function(e){
+  if(!e.target.closest('.lookup-zone')) acList.classList.remove('open');
+});
+
+function rechercherJoueurs(q){
+  var ql = q.toLowerCase();
+  
+  // Si on a le cache, chercher dedans
+  if(joueurCache.length > 0){
+    var resultats = joueurCache.filter(j =>
+      j.nom.toLowerCase().includes(ql) || j.personnage.toLowerCase().includes(ql)
+    );
+    afficherSuggestions(resultats);
+    return;
+  }
+  
+  // Sinon, appel au script
+  if(SCRIPT_URL === "COLLER_URL_ICI") return;
+  spinner.classList.add('active');
+  fetch(SCRIPT_URL + "?action=search&q=" + encodeURIComponent(q))
+    .then(r => r.json())
+    .then(data => {
+      spinner.classList.remove('active');
+      if(data.joueurs) afficherSuggestions(data.joueurs);
+      else afficherSuggestions([]);
+    })
+    .catch(() => {
+      spinner.classList.remove('active');
+      afficherSuggestions([]);
+    });
+}
+
+function afficherSuggestions(joueurs){
+  acList.innerHTML = '';
+  if(!joueurs || joueurs.length === 0){
+    acList.innerHTML = '<div class="autocomplete-no-result">Aucun joueur·euse trouvé·e — tu peux entrer manuellement.</div>';
+    acList.classList.add('open');
+    return;
+  }
+  joueurs.slice(0, 8).forEach(function(j){
+    var item = document.createElement('div');
+    item.className = 'autocomplete-item';
+    item.innerHTML =
+      '<div class="ai-nom">' + escHtml(j.nom) + '<span class="ai-lunes">🌙 ' + (j.lunes||'?') + ' lunes</span></div>' +
+      '<div class="ai-perso">' + escHtml(j.personnage) + '</div>' +
+      (j.famille ? '<div class="ai-famille">⬡ ' + escHtml(j.famille) + '</div>' : '');
+    item.addEventListener('click', function(){ selectionnerJoueur(j); });
+    acList.appendChild(item);
+  });
+  acList.classList.add('open');
+}
+
+function selectionnerJoueur(j){
+  selectedJoueur = j;
+  acList.classList.remove('open');
+  searchInput.value = j.nom;
+  
+  // Remplir la fiche
+  document.getElementById('fj-nom').textContent = j.nom;
+  document.getElementById('fj-perso').textContent = j.personnage || '—';
+  document.getElementById('fj-famille').textContent = j.famille || '—';
+  document.getElementById('fj-lunes').textContent = (j.lunes||'?') + ' 🌙';
+  document.getElementById('fj-classe').textContent = [j.classe, j.prestige].filter(Boolean).join(' · ') || '—';
+  document.getElementById('fj-divinite').textContent = j.divinite || '—';
+  document.getElementById('fiche-joueur').classList.add('visible');
+  
+  // Cacher le toggle manuel
+  document.getElementById('nouveau-toggle').style.display = 'none';
+  document.getElementById('nouveau-fields').classList.remove('visible');
+  
+  // Remplir les champs cachés
+  document.getElementById('val-nom').value = j.nom;
+  document.getElementById('val-perso').value = j.personnage;
+  document.getElementById('val-famille').value = j.famille;
+  document.getElementById('val-lunes').value = j.lunes;
+  document.getElementById('val-classe').value = j.classe;
+  document.getElementById('val-divinite').value = j.divinite;
+  document.getElementById('val-source').value = 'sheet';
+}
+
+function reinitIdentite(){
+  selectedJoueur = null;
+  searchInput.value = '';
+  document.getElementById('fiche-joueur').classList.remove('visible');
+  document.getElementById('nouveau-toggle').style.display = '';
+  document.getElementById('val-nom').value = '';
+  document.getElementById('val-source').value = '';
+  searchInput.focus();
+}
+
+function toggleNouveauJoueur(){
+  var fields = document.getElementById('nouveau-fields');
+  var visible = fields.classList.toggle('visible');
+  document.getElementById('nouveau-toggle').textContent = visible
+    ? '↩ Annuler la saisie manuelle'
+    : 'Je ne trouve pas mon nom → entrer manuellement';
+  if(visible) document.getElementById('val-source').value = 'manuel';
+  else document.getElementById('val-source').value = '';
+}
+
+// ── Helpers formulaire ──
+function sel(btn,id){
+  btn.parentElement.querySelectorAll('.scale-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById(id).value=btn.textContent;
+}
+function toggleRepas(card){
+  var cb=card.querySelector('input[type="checkbox"]');
+  cb.checked=!cb.checked;
+  card.classList.toggle('checked',cb.checked);
+}
+function getVal(id){ return (document.getElementById(id)||{}).value||''; }
+function getRadio(name){ var el=document.querySelector('input[name="'+name+'"]:checked'); return el?el.value:''; }
+function getChecked(name){ return [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(i=>i.value); }
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── Stockage ──
+function getResponses(){ try{ return JSON.parse(localStorage.getItem('mori_bouffe')||'[]'); }catch(e){return[];} }
+function saveResponse(d){ var a=getResponses();a.push(d);localStorage.setItem('mori_bouffe',JSON.stringify(a)); }
+
+// ── Soumission ──
+function soumettre(){
+  var source = getVal('val-source');
+  var nom, perso, famille, lunes;
+  
+  if(source === 'sheet'){
+    nom = getVal('val-nom');
+    perso = getVal('val-perso');
+    famille = getVal('val-famille');
+    lunes = getVal('val-lunes');
+  } else if(source === 'manuel'){
+    nom = getVal('nom-manuel').trim();
+    perso = getVal('perso-manuel').trim();
+    famille = getVal('famille-manuel');
+    lunes = getVal('lunes-manuel').trim();
+  } else {
+    alert('Veuillez d\'abord trouver ton nom dans la liste, ou utiliser la saisie manuelle.');
+    searchInput.focus();
+    return;
+  }
+  
+  if(!nom){ alert('Veuillez entrer ton nom de joueur·euse.'); return; }
+  var note = getRadio('note');
+  if(!note){ alert('Veuillez attribuer une note globale (étoiles).'); return; }
+  var quantite = getRadio('quantite');
+  if(!quantite){ alert('Veuillez répondre à la question sur les portions.'); return; }
+  
+  var d = {
+    ts: new Date().toLocaleString('fr-CA'),
+    source: source,
+    nom: nom, perso: perso, famille: famille, lunes: lunes,
+    classe: getVal('val-classe'), divinite: getVal('val-divinite'),
+    note: note,
+    restricts: getChecked('restrict'), allergies: getVal('allergies'),
+    gout: getVal('gout'), variete: getVal('variete'), presentation: getVal('presentation'),
+    meilleur: getVal('meilleur'), moins: getVal('moins'),
+    quantite: quantite, rapidite: getVal('rapidite'), accueil: getVal('accueil'),
+    rresp: getRadio('rresp'),
+    types: getChecked('types'),
+    recette: getVal('recette'), reve: getVal('reve'), changement: getVal('changement'),
+    immersion: getRadio('immersion'), message: getVal('message')
+  };
+  
+  saveResponse(d);
+  document.getElementById('form-wrap').style.display='none';
+  var smt = document.getElementById('success');
+  smt.style.display='block';
+  document.getElementById('success-msg-text').innerHTML =
+    'Tes préférences ont été tissées dans la toile, <strong>' + escHtml(perso||nom) + '</strong>.<br>' +
+    'Que le prochain festin soit digne des 8 arts Moriquendis.<br><em>Hilsen.</em>';
+}
+
+// ── Admin ──
+function toggleResultats(){
+  var c=document.getElementById('resultats');
+  var v=c.classList.toggle('visible');
+  if(v) afficherResultats();
+}
+
+function etoiles(n){ return '✦'.repeat(parseInt(n)||0)+'✧'.repeat(5-(parseInt(n)||0)); }
+
+function afficherStats(data){
+  var zone=document.getElementById('stats-zone');
+  if(!data.length){ zone.innerHTML=''; return; }
+  var avg=function(f){ var v=data.map(d=>parseInt(d[f])||0).filter(v=>v>0); return v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1):'—'; };
+  var allergies=data.filter(d=>d.restricts&&d.restricts.some(r=>r!=='aucune')).length;
+  var qCounts={};
+  data.forEach(d=>{ if(d.quantite) qCounts[d.quantite]=(qCounts[d.quantite]||0)+1; });
+  var qStr=Object.entries(qCounts).map(([k,v])=>k+': '+v).join(' · ');
+  zone.innerHTML='<div class="stats-panel"><h3>📊 Statistiques ('+data.length+' réponse'+(data.length>1?'s':'')+')</h3>'+
+    '<div class="stat-row"><span>Note moyenne</span><span>'+avg('note')+'/5</span></div>'+
+    '<div class="stat-row"><span>Goût</span><span>'+avg('gout')+'/5</span></div>'+
+    '<div class="stat-row"><span>Variété</span><span>'+avg('variete')+'/5</span></div>'+
+    '<div class="stat-row"><span>Présentation</span><span>'+avg('presentation')+'/5</span></div>'+
+    '<div class="stat-row"><span>Rapidité</span><span>'+avg('rapidite')+'/5</span></div>'+
+    '<div class="stat-row"><span>Accueil</span><span>'+avg('accueil')+'/5</span></div>'+
+    '<div class="stat-row"><span>Portions</span><span>'+qStr+'</span></div>'+
+    '<div class="stat-row"><span>⚠ Joueurs avec restrictions</span><span>'+allergies+'</span></div>'+
+    '</div>';
+}
+
+function afficherResultats(){
+  var liste=document.getElementById('resultats-liste');
+  var data=getResponses();
+  document.getElementById('reponses-count').textContent=data.length+' réponse'+(data.length>1?'s':'');
+  afficherStats(data);
+  if(!data.length){ liste.innerHTML='<p style="font-style:italic;text-align:center;opacity:0.5;">Aucune réponse pour l\'instant.</p>'; return; }
+  var hasR=function(d){ return d.restricts&&d.restricts.length&&!d.restricts.every(r=>r==='aucune'); };
+  liste.innerHTML=data.map(function(d){
+    return '<div class="result-card">'+
+      '<div class="rc-name">'+escHtml(d.nom)+(d.perso?' ('+escHtml(d.perso)+')':'')+
+      (d.famille?' · <em>'+escHtml(d.famille)+'</em>':'')+
+      ' · 🌙 '+(d.lunes||'?')+' lunes'+
+      (hasR(d)?'<span class="allergie-flag">⚠ RESTRICTION</span>':'')+
+      '<span class="rc-meta">'+d.ts+'</span></div>'+
+      '<strong>Note :</strong> '+etoiles(d.note)+'<br>'+
+      (hasR(d)?'<strong>Restrictions :</strong> '+escHtml(d.restricts.join(', '))+'<br>':'')+
+      (d.allergies?'<strong>Allergies :</strong> <em>'+escHtml(d.allergies)+'</em><br>':'')+
+      (d.gout?'<strong>Goût :</strong> '+d.gout+'/5 · <strong>Variété :</strong> '+d.variete+'/5 · <strong>Présentation :</strong> '+d.presentation+'/5<br>':'')+
+      (d.rapidite?'<strong>Rapidité :</strong> '+d.rapidite+'/5 · <strong>Accueil :</strong> '+d.accueil+'/5<br>':'')+
+      (d.quantite?'<strong>Portions :</strong> '+d.quantite+'<br>':'')+
+      (d.meilleur?'<strong>Meilleur plat :</strong> '+escHtml(d.meilleur)+'<br>':'')+
+      (d.moins?'<strong>Moins aimé :</strong> '+escHtml(d.moins)+'<br>':'')+
+      (d.types&&d.types.length?'<strong>Types désirés :</strong> '+escHtml(d.types.join(', '))+'<br>':'')+
+      (d.recette?'<strong>Recette :</strong> '+escHtml(d.recette)+'<br>':'')+
+      (d.changement?'<strong>Changements :</strong> '+escHtml(d.changement)+'<br>':'')+
+      (d.message?'<strong>Message :</strong> '+escHtml(d.message):'')+
+    '</div>';
+  }).join('');
+}
+
+function exporterCSV(){
+  var data=getResponses();
+  if(!data.length){ alert('Aucune réponse à exporter.'); return; }
+  var cols=['ts','source','nom','perso','famille','lunes','classe','divinite','note','restricts','allergies','gout','variete','presentation','meilleur','moins','quantite','rapidite','accueil','rresp','types','recette','reve','changement','immersion','message'];
+  var hdrs=['Date','Source','Joueur','Personnage','Famille','Lunes','Classe','Divinité','Note','Restrictions','Allergies','Goût','Variété','Présentation','Meilleur plat','Moins aimé','Portions','Rapidité','Accueil','Restrictions respectées','Types de repas','Recette','Repas de rêve','Changements','Immersion','Message'];
+  var csv=[hdrs.join(';'),...data.map(d=>cols.map(c=>{ var v=Array.isArray(d[c])?d[c].join(', '):(d[c]||''); return '"'+String(v).replace(/"/g,'""')+'"'; }).join(';'))].join('\n');
+  var a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='moriquendis_bouffe.csv';a.click();
+}
+</script>
+</body>
+</html>
+
